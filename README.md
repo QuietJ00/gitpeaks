@@ -6,6 +6,12 @@ Turn your Git history into a mountain range. Each week draws one ridge. Each bur
 
 ![GitPeaks sample poster with 26 weekly ridges under an orange sun](docs/peaks.svg)
 
+From any Git repository with Node.js 18+ and Git, run the following to create or replace `peaks.svg`.
+
+```sh
+npx github:QuietJ00/gitpeaks
+```
+
 ## Make your first poster
 
 1. Save [index.html](docs/index.html) using GitHub’s **Download raw file** button and open it in a browser. Try the four palettes with the sample history.

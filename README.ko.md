@@ -6,6 +6,12 @@
 
 ![샘플 커밋 기록으로 그린 26주 산맥](docs/peaks.svg)
 
+Node.js 18 이상과 Git이 있다면 원하는 저장소에서 아래 한 줄로 `peaks.svg`를 만들 수 있습니다. 기존 파일은 덮어씁니다.
+
+```sh
+npx github:QuietJ00/gitpeaks
+```
+
 ## 설치 없이 시작하기
 
 1. [index.html](docs/index.html)에서 **Download raw file**을 눌러 저장한 뒤 브라우저로 여세요. 예시 포스터는 가상 데이터로 만들었습니다.
