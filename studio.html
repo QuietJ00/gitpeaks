@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitPeaks — Poster studio</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f3ed;color:#182d29;font:16px Arial,sans-serif;margin:auto;padding:0 4vw 40px;max-width:1580px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:23px 0;border-bottom:1px solid #cccfc5;margin-bottom:36px}
+strong{font-size:24px;letter-spacing:-1px}
+small,label,summary,aside{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}
+main{display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:4vw;align-items:start}
+#art svg{display:block;width:100%;height:auto;box-shadow:0 12px 26px #19231b20}
+h1{font-size:34px;letter-spacing:-1.6px;margin:0 0 8px}
+p{font-size:15px;line-height:1.55;color:#52615c;margin:8px 0 20px}
+label{display:block;margin:23px 0 9px}
+input,button,select{border:1px solid #bec4bb;border-radius:7px;background:transparent;padding:13px;font:inherit;color:inherit;width:100%;min-width:0}
+button,summary,select{cursor:pointer}
+button{font-weight:bold;font-size:14px}
+button:hover{border-color:#132920;background:#e5e6dc}
+nav button{background:#18352f;color:white;border:0}
+nav button:hover{background:#31534c}
+nav{margin-top:27px}
+button[aria-pressed=true]{box-shadow:0 0 0 2px #f5f3ed,0 0 0 4px #233b33}
+#colors button{height:47px;border:none}
+details{border-top:1px solid #cccfc5;margin-top:26px;padding-top:20px}
+pre{white-space:pre-wrap;background:#e6e7df;padding:12px;font-size:13px}
+aside{color:#316352}
+#status{color:#a83414}
+@media(max-width:900px){main{grid-template-columns:1fr}header{margin-bottom:20px}small{font-size:10px}h1{font-size:28px}}
+</style>
+<header><strong>▲ GitPeaks</strong><a style="color:inherit;font-weight:bold" href="https://github.com/QuietJ00/gitpeaks">GitHub ↗</a><small>Offline poster studio</small></header>
+<main>
+<section>
+<div id="art"></div>
+<p>Each ridge is one week, newest in front. Peaks rise with commits per hour, Monday through Sunday (UTC). Heights use a logarithmic scale.</p>
+</section>
+<section>
+<h1>Make it yours</h1>
+<aside id="source"></aside>
+<label for="name">Poster title</label>
+<input id="name" maxlength="32">
+<label for="weeks">Weeks</label>
+<select id="weeks"><option>13</option><option>26</option><option>52</option></select>
+<label id="palette">Palette</label>
+<div class="row" id="colors" role="group" aria-labelledby="palette"></div>
+<nav><button id="svg">↓ SVG</button><button id="png">↓ PNG 2×</button></nav>
+<details id="import"><summary>Use your Git history</summary>
+<p>Run this in your repository. Choose the resulting file below. Only Unix timestamps are needed. Everything stays in this tab.</p>
+<pre>git log --format=%ct > peaks.txt</pre>
+<input id="file" type="file" aria-label="Import timestamps">
+</details>
+<p id="status" role="alert"></p>
+</section>
+</main>
+<script>
+/*ENGINE*/
+const initial = /*DATA*/
+const $ = id=>document.getElementById(id)
+let times = initial.times || Peaks.demo(), theme = initial.options.theme, svg
+$('name').value = initial.options.title
+$('weeks').value = initial.options.weeks
+$('import').open = !initial.times
+$('source').textContent = initial.times?'Local history':'Sample history'
+for(const [name,[bg,,line,sun]] of Object.entries(Peaks.themes)) {
+  const btn = document.createElement('button')
+  btn.title = name
+  btn.setAttribute('aria-label',name)
+  btn.style.background = 'linear-gradient(125deg,'+bg+' 50%,'+line+' 50% 75%,'+sun+' 75%)'
+  btn.onclick = ()=>{theme=name; draw()}
+  $('colors').append(btn)
+}
+function draw() {
+  svg = Peaks.poster(times,{title:$('name').value,theme,weeks:Number($('weeks').value)})
+  $('art').innerHTML = svg
+  $('palette').textContent = 'Palette / '+theme
+  for(const btn of $('colors').children) btn.setAttribute('aria-pressed',btn.title===theme)
+}
+$('name').oninput = $('weeks').onchange = draw
+$('file').onchange = async e=>{
+  const file=e.target.files[0]
+  if(!file) return
+  try {
+    const text = (await file.text()).trim()
+    if(!text || !text.split(/\s+/).every(t=>/^-?\d+$/.test(t))) throw Error('Choose a file of Unix timestamps.')
+    const next = text.split(/\s+/).map(Number)
+    Peaks.aggregate(next,26)
+    times=next
+    $('source').textContent='Imported history'
+    $('status').textContent=''
+    draw()
+  } catch(err) { $('status').textContent=err.message }
+}
+function download(blob,ext) {
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download='peaks.'+ext
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const vector=()=>new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
+$('svg').onclick=()=>download(vector(),'svg')
+$('png').onclick=async ()=>{
+  const img=new Image()
+  img.src=URL.createObjectURL(vector())
+  try {
+    await img.decode()
+    const c=document.createElement('canvas')
+    c.width=2400; c.height=1600
+    c.getContext('2d').drawImage(img,0,0,2400,1600)
+    c.toBlob(blob=>download(blob,'png'))
+  } catch { $('status').textContent='PNG export failed. Try SVG.' }
+  finally { URL.revokeObjectURL(img.src) }
+}
+draw()
+</script>
+</html>

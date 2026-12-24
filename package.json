@@ -1,0 +1,31 @@
+{
+  "name": "gitpeaks",
+  "version": "0.1.0",
+  "description": "Turn your local Git history into a mountain range. Offline SVG posters and an interactive print studio.",
+  "license": "MIT",
+  "bin": {
+    "gitpeaks": "./cli.js"
+  },
+  "files": [
+    "cli.js",
+    "peaks.js",
+    "studio.html"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node cli.js --demo -o docs/index.html && node cli.js --demo -o docs/peaks.svg"
+  },
+  "keywords": [
+    "git",
+    "visualization",
+    "readme",
+    "generative-art",
+    "svg",
+    "git-history"
+  ],
+  "repository": "github:QuietJ00/gitpeaks",
+  "homepage": "https://quietj00.github.io/gitpeaks/"
+}
